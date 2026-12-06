@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>오늘 메뉴는? · 점심·저녁 메뉴 랜덤 뽑기</title>
+  <meta name="description" content="점심, 저녁에 뭐 먹을지 고민될 때. 113가지 메뉴 중 하나를 뽑아 주고, 주변 맛집과 집에서 만드는 레시피까지 알려 줍니다.">
+  <meta name="theme-color" content="#FFF4DC">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="오늘 메뉴는?">
+  <meta property="og:description" content="버튼 한 번이면 메뉴 고민 끝. 주변 맛집과 집밥 레시피까지 한 번에.">
+  <meta property="og:image" content="assets/og.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+
+  <div id="home" class="home">
+    <header class="top">
+      <a class="logo" href="#/" aria-label="오늘 메뉴는? 처음 화면">
+        <span class="logo-mark" aria-hidden="true">🍽️</span>오늘 메뉴는?
+      </a>
+      <div class="meal" role="group" aria-label="끼니 고르기">
+        <button type="button" class="meal-btn" data-meal="lunch" aria-pressed="false"><span aria-hidden="true">☀️</span> 점심</button>
+        <button type="button" class="meal-btn" data-meal="dinner" aria-pressed="false"><span aria-hidden="true">🌙</span> 저녁</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-buddy">
+          <div id="hero-mascot" class="mascot-slot" aria-hidden="true"></div>
+          <p id="hero-bubble" class="bubble" aria-live="off">배꼽시계 울렸죠? 제가 골라 드릴게요!</p>
+        </div>
+        <h1 id="hero-title" class="hero-title">
+          오늘 <span id="hero-meal" class="hero-meal">점심</span> 메뉴는<span class="hero-q" aria-hidden="true">?</span><span class="sr">?</span>
+        </h1>
+        <button type="button" id="draw" class="btn btn-draw">
+          <span class="dice" aria-hidden="true">🎲</span> 랜덤으로 뽑기!
+        </button>
+        <p id="hero-count" class="hero-count"></p>
+        <div id="recent" class="recent" hidden>
+          <span class="recent-label">최근에 본 메뉴</span>
+          <div id="recent-list" class="recent-list"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cats-title">
+        <h2 id="cats-title" class="panel-title"><span aria-hidden="true">🧺</span> 어떤 종류가 당기나요?</h2>
+        <p class="panel-sub">고른 종류 안에서만 뽑아요. 여러 개를 골라도 돼요.</p>
+        <div id="cat-chips" class="chips" role="group" aria-label="음식 종류"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="pick-title">
+        <h2 id="pick-title" class="panel-title"><span aria-hidden="true">👆</span> 먹고 싶은 게 있으면 직접 골라요</h2>
+        <div class="search">
+          <span class="search-icon" aria-hidden="true">🔎</span>
+          <input type="search" id="q" class="search-input" placeholder="메뉴 이름으로 찾기 (예: 김치찌개, ㄱㅊㅉㄱ)" aria-label="메뉴 이름으로 찾기" autocomplete="off" enterkeyhint="search">
+        </div>
+        <div id="food-groups" class="groups"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>위치는 주변 가게를 찾을 때만 쓰고, 이 사이트는 어디에도 저장하지 않아요.</p>
+      <p class="foot-links"><span>오늘 메뉴는?</span><a id="repo-link" href="#" hidden target="_blank" rel="noopener">GitHub에서 소스 보기</a></p>
+    </footer>
+
+    <button type="button" id="fab" class="fab" hidden aria-label="랜덤으로 뽑기">🎲</button>
+  </div>
+
+  <!-- 결과 무대 -->
+  <div id="stage" class="stage" hidden>
+    <div class="stage-bg" aria-hidden="true"><div class="burst"></div></div>
+    <button type="button" id="stage-home" class="stage-home" aria-label="처음으로 돌아가기"><span aria-hidden="true">←</span></button>
+    <div class="stage-inner">
+      <p id="verdict-pre" class="verdict-pre" aria-hidden="true"></p>
+
+      <div class="dish" aria-hidden="true">
+        <span class="spark spark-1">✦</span><span class="spark spark-2">✦</span><span class="spark spark-3">✧</span>
+        <div class="steam"><i></i><i></i><i></i></div>
+        <div id="dish-emoji" class="dish-emoji"></div>
+        <svg class="cloche" viewBox="0 0 200 150" focusable="false">
+          <defs>
+            <linearGradient id="cloche-fill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#E4E7EC"/><stop offset="1" stop-color="#BFC5CF"/>
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="15" r="10" fill="#FFC533" stroke="#2A1A12" stroke-width="6"/>
+          <path d="M14 132 C14 62 54 24 100 24 C146 24 186 62 186 132 Z" fill="url(#cloche-fill)" stroke="#2A1A12" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M42 108 C42 80 58 56 82 46" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+          <rect x="4" y="126" width="192" height="18" rx="9" fill="#EEF0F3" stroke="#2A1A12" stroke-width="6"/>
+        </svg>
+        <div class="plate"></div>
+      </div>
+
+      <div class="name-slot">
+        <div id="ticker" class="ticker" aria-hidden="true"><span id="ticker-emoji" class="ticker-emoji"></span><span id="ticker-name" class="ticker-name"></span></div>
+        <h1 id="verdict" class="verdict" tabindex="-1"><span id="verdict-name" aria-hidden="true"></span></h1>
+      </div>
+      <p class="verdict-line"><span id="verdict-cat" class="tag"></span><span id="verdict-say"></span></p>
+
+      <div class="actions">
+        <button type="button" id="go-places" class="btn btn-places"><span class="btn-ico" aria-hidden="true">📍</span><span id="go-places-text"></span></button>
+        <button type="button" id="go-recipe" class="btn btn-recipe"><span class="btn-ico" aria-hidden="true">🍳</span><span>우리 집에서 만들 레시피 알아보기</span></button>
+      </div>
+      <div class="minor">
+        <button type="button" id="again" class="btn btn-minor"><span aria-hidden="true">🎲</span> 다시 뽑기</button>
+        <button type="button" id="share" class="btn btn-minor"><span aria-hidden="true">🔗</span> 공유하기</button>
+        <button type="button" id="to-home" class="btn btn-minor"><span aria-hidden="true">🏠</span> 처음으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 맛집·레시피 창 -->
+  <div id="sheet" class="sheet" hidden>
+    <div id="sheet-backdrop" class="sheet-backdrop"></div>
+    <section class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <header class="sheet-head">
+        <h2 id="sheet-title" class="sheet-title"></h2>
+        <button type="button" id="sheet-close" class="sheet-close" aria-label="닫기"><span aria-hidden="true">✕</span></button>
+      </header>
+      <div id="sheet-body" class="sheet-body"></div>
+    </section>
+  </div>
+
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">이 페이지는 자바스크립트가 켜져 있어야 동작합니다.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/foods.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/recipe.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

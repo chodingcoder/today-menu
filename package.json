@@ -1,0 +1,15 @@
+{
+  "name": "today-menu",
+  "version": "1.0.0",
+  "description": "오늘 점심·저녁 메뉴를 뽑아 주고, 주변 맛집과 집에서 만드는 레시피까지 알려 주는 웹앱",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check-data.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
