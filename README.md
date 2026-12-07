@@ -4,13 +4,14 @@
 
 A tiny, friendly web app for the daily "what should we eat?" problem.
 One tap draws one of 113 dishes, then takes you straight to **nearby restaurants** or a **recipe to cook at home**.
-The interface is in Korean. No build step, no backend, no sign-up.
+The interface is in English by default, with a one-tap switch to Korean. No build step, no backend, no sign-up.
 
 ![Screens of the app](docs/preview.png)
 
 ## Features
 
-- **Random draw** – a cloche lifts and the app announces "오늘 점심 메뉴는 ○○이다!!" (Today's lunch is …!!).
+- **Random draw** – a cloche lifts and the app announces "Today's lunch is ○○!!" (in Korean: "오늘 점심 메뉴는 ○○이다!!").
+- **English / 한국어** – English by default; the button at the top right switches the whole app to Korean, and the choice is remembered on that device. All 113 dish names and categories are translated; recipe text is Korean for now.
 - **Pick directly** – 113 dishes in 12 categories, from salads to fried chicken, with search (Korean initial-consonant search works too).
 - **Nearby restaurants** – asks for location permission first, then lists places that serve the dish, nearest first, on a list and a map.
 - **Cook it at home** – every dish has a built-in recipe (ingredients, sauce, steps, a tip) that opens instantly; tick off ingredients and steps as you go.
@@ -73,7 +74,7 @@ Then run the checker. It reports missing recipes, over-long text and invalid val
 node scripts/check-data.mjs
 ```
 
-Recipes are baseline home recipes written for this project after comparing common methods. Adjust heat and seasoning to taste.
+Recipes are baseline home recipes written for this project after comparing common methods. Adjust heat and seasoning to taste. The recipe text itself is Korean for now, even when the interface is English — only the labels around it are translated.
 
 ## Privacy
 
