@@ -2251,3 +2251,48 @@ html.fast *::after {
   min-width: 116px;
   min-height: 122px;
 }
+
+/* 언어 바꾸기 버튼 (English / 한국어) */
+.top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.lang-btn {
+  font-family: var(--display);
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  white-space: nowrap;
+}
+
+.lang-btn:hover {
+  transform: translateY(-1px);
+}
+
+.lang-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.lang-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 430px) {
+  .lang-btn {
+    font-size: 0.85rem;
+    padding: 8px 10px;
+  }
+}

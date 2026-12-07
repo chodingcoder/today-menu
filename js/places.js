@@ -282,7 +282,7 @@
     close();
     view = { food, body, token: 1, pos: null, label: '', radius: 1000, sort: 'distance', items: [], more: null, total: 0, map: null, activeId: '', widened: false };
     const token = view.token;
-    sceneWaiting('준비하는 중');
+    sceneWaiting(M.t('준비하는 중'));
     permissionState().then((state) => {
       if (!alive(token)) return;
       if (state === 'granted') locate();
@@ -306,15 +306,15 @@
         'div',
         { class: 'flow' },
         M.mascot({ prop: '📍', size: 128 }),
-        h('h3', { class: 'flow-title', text: '정확한 위치를 확인해도 될까요?' }),
-        h('p', { class: 'flow-text' }, '지금 계신 곳 주변의 ', h('b', { text: food.name }), ' 맛집을 찾는 데만 써요. 이 사이트는 위치를 어디에도 저장하지 않아요.'),
+        h('h3', { class: 'flow-title', text: M.t('정확한 위치를 확인해도 될까요?') }),
+        h('p', { class: 'flow-text' }, M.t('_loc_intro', { dish: M.foodName(food) })),
         h(
           'div',
           { class: 'flow-actions' },
-          h('button', { type: 'button', class: 'btn btn-go', onclick: locate }, h('span', { class: 'btn-ico', 'aria-hidden': 'true', text: '📍' }), '좋아요, 내 주변에서 찾기'),
-          h('button', { type: 'button', class: 'btn btn-minor', onclick: () => sceneManual('') }, '동네 이름으로 찾을래요'),
+          h('button', { type: 'button', class: 'btn btn-go', onclick: locate }, h('span', { class: 'btn-ico', 'aria-hidden': 'true', text: '📍' }), M.t('좋아요, 내 주변에서 찾기')),
+          h('button', { type: 'button', class: 'btn btn-minor', onclick: () => sceneManual('') }, M.t('동네 이름으로 찾을래요')),
         ),
-        h('p', { class: 'flow-small', text: '버튼을 누르면 브라우저가 한 번 더 물어봐요. “허용”을 눌러 주세요.' }),
+        h('p', { class: 'flow-small', text: M.t('버튼을 누르면 브라우저가 한 번 더 물어봐요. “허용”을 눌러 주세요.') }),
       ),
     );
   }
@@ -333,7 +333,7 @@
 
   function locate() {
     const token = ++view.token;
-    sceneWaiting('위치를 확인하는 중');
+    sceneWaiting(M.t('위치를 확인하는 중'));
     getPosition().then(
       (pos) => alive(token) && located(pos, ''),
       (error) => alive(token) && sceneProblem((error && error.kind) || 'unavailable'),
@@ -344,7 +344,7 @@
     const token = ++view.token;
     view.pos = pos;
     view.label = label;
-    sceneWaiting('주변 ' + view.food.name + ' 맛집을 살피는 중');
+    sceneWaiting(M.t('_looking_nearby', { dish: M.foodName(view.food) }));
     const provider = await getProvider();
     if (!alive(token)) return;
     if (!provider) return sceneMapLinks(pos, label);
@@ -384,13 +384,13 @@
         'div',
         { class: 'flow' },
         M.mascot({ mood: 'sad', size: 120, motion: 'sway' }),
-        h('h3', { class: 'flow-title', text: p.title }),
-        h('p', { class: 'flow-text', text: p.text }),
+        h('h3', { class: 'flow-title', text: M.t(p.title) }),
+        h('p', { class: 'flow-text', text: M.t(p.text) }),
         h(
           'div',
           { class: 'flow-actions' },
-          canRetry && h('button', { type: 'button', class: 'btn btn-go', onclick: locate }, '다시 시도하기'),
-          h('button', { type: 'button', class: canRetry ? 'btn btn-minor' : 'btn btn-go', onclick: () => sceneManual('') }, '동네 이름으로 찾기'),
+          canRetry && h('button', { type: 'button', class: 'btn btn-go', onclick: locate }, M.t('다시 시도하기')),
+          h('button', { type: 'button', class: canRetry ? 'btn btn-minor' : 'btn btn-go', onclick: () => sceneManual('') }, M.t('동네 이름으로 찾기')),
         ),
       ),
     );
@@ -401,8 +401,8 @@
     const input = h('input', {
       type: 'text',
       class: 'manual-input',
-      placeholder: '예: 강남역, 해운대, 전주 객사',
-      'aria-label': '동네나 역 이름',
+      placeholder: M.t('예: 강남역, 해운대, 전주 객사'),
+      'aria-label': M.t('동네나 역 이름'),
       autocomplete: 'off',
       enterkeyhint: 'search',
     });
@@ -411,13 +411,13 @@
       const text = input.value.trim();
       if (!text) return input.focus();
       const token = ++view.token;
-      sceneWaiting('‘' + text + '’ 근처를 찾는 중');
+      sceneWaiting(M.t('_searching_area', { area: text }));
       const provider = await getProvider();
       if (!alive(token)) return;
       if (!provider) return sceneMapLinks(null, text);
       const found = await provider.geocode(text).catch(() => null);
       if (!alive(token)) return;
-      if (!found) return sceneManual('‘' + text + '’을(를) 찾지 못했어요. 역이나 동 이름으로 다시 적어 주세요.');
+      if (!found) return sceneManual(M.t('_area_not_found', { area: text }));
       located({ lat: found.lat, lng: found.lng, accuracy: null }, found.label || text);
     };
     setScene(
@@ -425,10 +425,10 @@
         'div',
         { class: 'flow' },
         M.mascot({ mood: 'think', prop: '🔎', size: 120 }),
-        h('h3', { class: 'flow-title', text: '어느 동네에서 찾을까요?' }),
-        h('p', { class: 'flow-text', text: message || '동네, 역, 건물 이름을 적어 주세요.' }),
-        h('form', { class: 'manual', onsubmit: submit }, input, h('button', { type: 'submit', class: 'btn btn-yellow' }, '찾기')),
-        !M.flags.geo && 'geolocation' in navigator && h('button', { type: 'button', class: 'btn btn-minor', onclick: locate }, '내 위치로 찾기'),
+        h('h3', { class: 'flow-title', text: M.t('어느 동네에서 찾을까요?') }),
+        h('p', { class: 'flow-text', text: message || M.t('동네, 역, 건물 이름을 적어 주세요.') }),
+        h('form', { class: 'manual', onsubmit: submit }, input, h('button', { type: 'submit', class: 'btn btn-yellow' }, M.t('찾기'))),
+        !M.flags.geo && 'geolocation' in navigator && h('button', { type: 'button', class: 'btn btn-minor', onclick: locate }, M.t('내 위치로 찾기')),
       ),
     );
     input.focus();
@@ -443,7 +443,7 @@
     const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     let note = null;
     if (providerProblem === 'sdk') {
-      note = '지금은 이 화면 안에 가게 목록을 불러올 수 없어서 지도로 안내해요.' + (local ? ' (관리자 안내: 카카오 키와 등록한 사이트 주소를 확인하세요. 자세한 내용은 개발자 도구 콘솔에 있습니다.)' : '');
+      note = M.t('지금은 이 화면 안에 가게 목록을 불러올 수 없어서 지도로 안내해요.') + (local ? ' (관리자 안내: 카카오 키와 등록한 사이트 주소를 확인하세요. 자세한 내용은 개발자 도구 콘솔에 있습니다.)' : '');
     } else if (local) {
       note = '관리자 안내: js/config.js 에 카카오 JavaScript 키를 넣으면 이 자리에 가게 목록과 지도가 바로 나옵니다. 주소 뒤에 ?demo 를 붙이면 가짜 자료로 그 화면을 미리 볼 수 있어요.';
     }
@@ -452,11 +452,11 @@
         'div',
         { class: 'flow' },
         M.mascot({ mood: 'wow', prop: '🗺️', size: 124, motion: 'hop' }),
-        h('h3', { class: 'flow-title', text: pos ? '위치를 확인했어요!' : '‘' + area + '’ 근처로 찾아볼게요' }),
-        h('p', { class: 'flow-text' }, '지도에서 주변 ', h('b', { text: food.name }), ' 맛집을 바로 보여 드릴게요. 보고 싶은 지도를 골라 주세요.'),
-        pos && pos.accuracy > 500 && h('p', { class: 'flow-small', text: '위치 오차가 약 ' + M.formatDistance(pos.accuracy) + '예요. PC에서는 정확하지 않을 수 있어요.' }),
-        h('div', { class: 'maplinks' }, link('btn-kakao', links.kakao, '카카오맵에서 보기'), link('btn-naver', links.naver, '네이버 지도에서 보기'), link('btn-google', links.google, '구글 지도에서 보기')),
-        h('button', { type: 'button', class: 'btn btn-minor', onclick: () => sceneManual('') }, '다른 동네에서 찾기'),
+        h('h3', { class: 'flow-title', text: pos ? M.t('위치를 확인했어요!') : M.t('_near_area', { area }) }),
+        h('p', { class: 'flow-text' }, M.t('_map_intro', { dish: M.foodName(food) })),
+        pos && pos.accuracy > 500 && h('p', { class: 'flow-small', text: M.t('_accuracy', { x: M.formatDistance(pos.accuracy) }) }),
+        h('div', { class: 'maplinks' }, link('btn-kakao', links.kakao, M.t('카카오맵에서 보기')), link('btn-naver', links.naver, M.t('네이버 지도에서 보기')), link('btn-google', links.google, M.t('구글 지도에서 보기'))),
+        h('button', { type: 'button', class: 'btn btn-minor', onclick: () => sceneManual('') }, M.t('다른 동네에서 찾기')),
         note && h('p', { class: 'admin-note', text: note }),
       ),
     );
@@ -477,12 +477,12 @@
       mapBox: h('div', { class: 'pl-map' }),
       count: h('p', { class: 'pl-count', 'aria-live': 'polite' }),
       list: h('ol', { class: 'pl-list' }),
-      more: h('button', { type: 'button', class: 'btn btn-minor pl-more', hidden: true, onclick: loadMore }, '더 보기'),
+      more: h('button', { type: 'button', class: 'btn btn-minor pl-more', hidden: true, onclick: loadMore }, M.t('더 보기')),
       controls: h(
         'div',
         { class: 'pl-controls' },
-        seg('radius', RADII.map((r) => [r, radiusText(r)]), '찾을 거리'),
-        seg('sort', [['distance', '가까운 순'], ['accuracy', '관련도 순']], '정렬'),
+        seg('radius', RADII.map((r) => [r, radiusText(r)]), M.t('찾을 거리')),
+        seg('sort', [['distance', M.t('가까운 순')], ['accuracy', M.t('관련도 순')]], M.t('정렬')),
       ),
     };
     const links = M.mapLinks(keywordOf(view.food) + ' 맛집', view.pos);
@@ -496,11 +496,11 @@
         h(
           'div',
           { class: 'pl-foot' },
-          h('span', { text: '다른 지도에서도 보기' }),
-          chip(links.kakao, '카카오맵'),
-          chip(links.naver, '네이버 지도'),
-          chip(links.google, '구글 지도'),
-          h('button', { type: 'button', class: 'link-chip', onclick: () => sceneManual('') }, '다른 동네에서 찾기'),
+          h('span', { text: M.t('다른 지도에서도 보기') }),
+          chip(links.kakao, M.t('카카오맵')),
+          chip(links.naver, M.t('네이버 지도')),
+          chip(links.google, M.t('구글 지도')),
+          h('button', { type: 'button', class: 'link-chip', onclick: () => sceneManual('') }, M.t('다른 동네에서 찾기')),
         ),
       ),
     );
@@ -518,10 +518,10 @@
     view.el.where.replaceChildren(
       ...[
         h('span', { 'aria-hidden': 'true', text: '📍 ' }),
-        h('b', { text: view.label || '내 위치' }),
-        ' 근처',
-        view.provider && view.provider.name === 'demo' && h('span', { class: 'demo-badge', text: '데모 자료' }),
-        accuracy > 500 && h('small', { text: ' · 위치 오차 약 ' + M.formatDistance(accuracy) }),
+        h('b', { text: view.label || M.t('내 위치') }),
+        M.t(' 근처'),
+        view.provider && view.provider.name === 'demo' && h('span', { class: 'demo-badge', text: M.t('데모 자료') }),
+        accuracy > 500 && h('small', { text: M.t('_accuracy_short', { x: M.formatDistance(accuracy) }) }),
       ].filter(Boolean),
     );
   }
@@ -545,7 +545,7 @@
   async function runSearch(auto) {
     const token = ++view.token;
     const food = view.food;
-    view.el.count.textContent = '찾는 중…';
+    view.el.count.textContent = M.t('찾는 중…');
     view.el.more.hidden = true;
     view.el.list.replaceChildren(...[0, 1, 2, 3].map(() => h('li', { class: 'sk', 'aria-hidden': 'true' })));
     let radius = view.radius;
@@ -563,8 +563,8 @@
       console.warn('[오늘 메뉴는?] 가게 검색에 실패했습니다.', error);
       view.el.list.replaceChildren();
       view.el.count.replaceChildren(
-        '가게 목록을 불러오지 못했어요. 아래 ‘다른 지도에서도 보기’로 바로 찾아볼 수 있어요. ',
-        h('button', { type: 'button', class: 'link-chip', onclick: () => runSearch(auto) }, '다시 시도'),
+        M.t('가게 목록을 불러오지 못했어요. 아래 ‘다른 지도에서도 보기’로 바로 찾아볼 수 있어요. '),
+        h('button', { type: 'button', class: 'link-chip', onclick: () => runSearch(auto) }, M.t('다시 시도')),
       );
       return;
     }
@@ -589,7 +589,7 @@
       view.more = next.more;
       paintList(true);
     } catch (error) {
-      if (alive(token)) M.toast('더 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      if (alive(token)) M.toast(M.t('더 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'));
     } finally {
       if (alive(token)) view.el.more.disabled = false;
     }
@@ -607,12 +607,12 @@
           'li',
           { class: 'flow' },
           M.mascot({ mood: 'sad', size: 104, motion: 'sway' }),
-          h('h3', { class: 'flow-title', text: range + ' 안에는 ' + food.name + ' 가게가 안 보여요' }),
+          h('h3', { class: 'flow-title', text: M.t('_near_empty', { range, dish: M.foodName(food) }) }),
           h(
             'div',
             { class: 'flow-actions' },
-            index < RADII.length - 1 && h('button', { type: 'button', class: 'btn btn-yellow', onclick: () => changeOption('radius', RADII[index + 1]) }, radiusText(RADII[index + 1]) + '까지 넓혀 찾기'),
-            h('button', { type: 'button', class: 'btn btn-minor', onclick: () => M.app.draw(true) }, '다른 메뉴 뽑기'),
+            index < RADII.length - 1 && h('button', { type: 'button', class: 'btn btn-yellow', onclick: () => changeOption('radius', RADII[index + 1]) }, M.t('_widen', { range: radiusText(RADII[index + 1]) })),
+            h('button', { type: 'button', class: 'btn btn-minor', onclick: () => M.app.draw(true) }, M.t('다른 메뉴 뽑기')),
           ),
         ),
       );
@@ -620,8 +620,8 @@
       view.map.show([]);
       return;
     }
-    const totalText = view.total > items.length ? view.total + '곳 중 ' + items.length + '곳을 보고 있어요' : items.length + '곳을 찾았어요';
-    view.el.count.textContent = (view.widened ? '가까이에 적어서 ' + range + '까지 넓혀 찾았어요. ' : range + ' 안에서 ') + totalText + '.';
+    const totalText = view.total > items.length ? M.t('_count_total_more', { total: view.total, shown: items.length }) : M.t('_count_total', { n: items.length });
+    view.el.count.textContent = (view.widened ? M.t('_widened_prefix', { range }) : M.t('_range_prefix', { range })) + totalText + '.';
     view.el.list.replaceChildren(
       ...items.map((item, index) => {
         const dist = item.distance == null ? '' : M.formatDistance(item.distance);
@@ -644,9 +644,9 @@
           h(
             'div',
             { class: 'pl-links' },
-            item.url && h('a', { class: 'link-chip', href: item.url, target: '_blank', rel: 'noopener' }, '가게 정보·후기 ↗'),
-            h('a', { class: 'link-chip', href: 'https://map.kakao.com/link/to/' + encodeURIComponent(item.name.replace(/,/g, ' ')) + ',' + item.lat + ',' + item.lng, target: '_blank', rel: 'noopener' }, '길찾기 ↗'),
-            /^[\d\-+() ]{7,}$/.test(item.phone) && h('a', { class: 'link-chip', href: 'tel:' + item.phone.replace(/[^\d+]/g, '') }, '전화 ' + item.phone),
+            item.url && h('a', { class: 'link-chip', href: item.url, target: '_blank', rel: 'noopener' }, M.t('가게 정보·후기') + ' ↗'),
+            h('a', { class: 'link-chip', href: 'https://map.kakao.com/link/to/' + encodeURIComponent(item.name.replace(/,/g, ' ')) + ',' + item.lat + ',' + item.lng, target: '_blank', rel: 'noopener' }, M.t('길찾기') + ' ↗'),
+            /^[\d\-+() ]{7,}$/.test(item.phone) && h('a', { class: 'link-chip', href: 'tel:' + item.phone.replace(/[^\d+]/g, '') }, M.t('전화') + ' ' + item.phone),
           ),
         );
       }),

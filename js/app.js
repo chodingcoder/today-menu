@@ -13,6 +13,7 @@
 
   const { $, $$, h } = M;
   const MEAL = { lunch: '점심', dinner: '저녁' };
+  const mealLabel = (meal) => M.t(MEAL[meal] || MEAL.lunch);
   const BUBBLES = [
     '배꼽시계 울렸죠? 제가 골라 드릴게요!',
     '고민은 그만! 버튼 한 번이면 끝나요.',
@@ -47,7 +48,7 @@
     state.meal = meal;
     if (byUser) M.store.set('meal', { value: meal, day: new Date().toDateString() });
     for (const button of $$('.meal-btn')) button.setAttribute('aria-pressed', String(button.dataset.meal === meal));
-    el.heroMeal.textContent = MEAL[meal];
+    el.heroMeal.textContent = mealLabel(meal);
     if (changed) {
       el.heroMeal.classList.remove('is-flip');
       void el.heroMeal.offsetWidth; // 애니메이션 다시 시작
@@ -78,7 +79,7 @@
         h('span', { class: 'chip-emoji', 'aria-hidden': 'true', text: emoji }),
         name,
       );
-    el.chips.replaceChildren(chip('all', '전체', '✨'), ...M.categories.map((cat) => chip(cat.id, cat.name, cat.emoji, cat.c1)));
+    el.chips.replaceChildren(chip('all', M.t('전체'), '✨'), ...M.categories.map((cat) => chip(cat.id, M.catName(cat), cat.emoji, cat.c1)));
   }
 
   function toggleCat(id) {
@@ -97,11 +98,11 @@
     }
     const count = pool().length;
     if (state.cats.size) {
-      const names = M.categories.filter((cat) => state.cats.has(cat.id)).map((cat) => cat.name);
-      const label = names.length > 2 ? names.slice(0, 2).join(', ') + ' 외 ' + (names.length - 2) + '종류' : names.join(', ');
-      el.heroCount.textContent = label + ' ' + count + '가지 중에서 뽑아요';
+      const names = M.categories.filter((cat) => state.cats.has(cat.id)).map((cat) => M.catName(cat));
+      const label = names.length > 2 ? names.slice(0, 2).join(', ') + M.t('_other_cats', { n: names.length - 2 }) : names.join(', ');
+      el.heroCount.textContent = M.t('_count_cats', { n: count, label });
     } else {
-      el.heroCount.textContent = count + '가지 메뉴 중 하나를 골라 드려요';
+      el.heroCount.textContent = M.t('_count_all', { n: count });
     }
     renderGroups();
   }
@@ -125,8 +126,8 @@
             'h3',
             { class: 'group-title' },
             h('span', { class: 'chip-emoji', 'aria-hidden': 'true', text: cat.emoji }),
-            cat.name,
-            h('span', { class: 'group-count', text: foods.length + '가지' }),
+            M.catName(cat),
+            h('span', { class: 'group-count', text: M.t('_n_dishes', { n: foods.length }) }),
           ),
           h(
             'div',
@@ -136,7 +137,7 @@
                 'button',
                 { type: 'button', class: 'food', vars: { '--i': String(index++ % 18) }, onclick: () => showFood(food, 'pick') },
                 h('span', { class: 'food-emoji', 'aria-hidden': 'true', text: food.emoji }),
-                h('span', { class: 'food-name', text: food.name }),
+                h('span', { class: 'food-name', text: M.foodName(food) }),
               ),
             ),
           ),
@@ -144,7 +145,7 @@
       );
     }
     if (!groups.length) {
-      groups.push(h('p', { class: 'empty' }, '‘' + query + '’ 메뉴는 아직 없어요. 다른 이름으로 찾아볼까요?'));
+      groups.push(h('p', { class: 'empty' }, M.t('_empty', { q: query })));
     }
     el.groups.replaceChildren(...groups);
   }
@@ -162,7 +163,7 @@
     el.recent.hidden = foods.length === 0;
     el.recentList.replaceChildren(
       ...foods.map((food) =>
-        h('button', { type: 'button', class: 'recent-item', onclick: () => showFood(food, 'pick') }, food.emoji + ' ' + food.name),
+        h('button', { type: 'button', class: 'recent-item', onclick: () => showFood(food, 'pick') }, food.emoji + ' ' + M.foodName(food)),
       ),
     );
   }
@@ -228,8 +229,8 @@
   function updateTitle() {
     const food = state.current;
     document.title = food
-      ? '오늘 ' + MEAL[state.meal] + ' 메뉴는 ' + M.ida(food.name) + '!! · 오늘 메뉴는?'
-      : '오늘 메뉴는? · 점심·저녁 메뉴 랜덤 뽑기';
+      ? M.t('_title_result', { meal: mealLabel(state.meal), dish: M.foodName(food) })
+      : M.t('_title_home');
   }
 
   // ------------------------------------------------------------------ 결과 무대
@@ -242,7 +243,7 @@
 
   /** 이름을 한 줄 또는 두 줄로 나눈다. 좁은 화면에서 글자가 너무 작아지지 않게 한다. */
   function layoutName(name, width) {
-    const suffix = (M.hasBatchim(name) ? '이다' : '다') + '!!';
+    const suffix = M.i18n.isKo() ? (M.hasBatchim(name) ? '이다' : '다') + '!!' : '!!';
     const full = name + suffix;
     const sizeFor = (u) => width / (u + 0.6);
     if (sizeFor(units(full)) >= 50) return [full];
@@ -262,7 +263,7 @@
   function fitVerdict() {
     if (!state.current || el.stage.hidden) return;
     const width = el.stageInner.clientWidth - 40;
-    const lines = layoutName(state.current.name, width);
+    const lines = layoutName(M.foodName(state.current), width);
     if (lines.join('\n') !== state.lines.join('\n')) {
       state.lines = lines;
       let index = 0;
@@ -284,13 +285,13 @@
   }
 
   function paintVerdictText(food) {
-    el.verdictPre.textContent = '오늘 ' + MEAL[state.meal] + ' 메뉴는';
-    el.verdict.setAttribute('aria-label', '오늘 ' + MEAL[state.meal] + ' 메뉴는 ' + M.ida(food.name) + '!!');
+    el.verdictPre.textContent = M.t('_verdict_pre', { meal: mealLabel(state.meal) });
+    el.verdict.setAttribute('aria-label', M.t('_verdict_aria', { meal: mealLabel(state.meal), dish: M.foodName(food) }));
   }
 
   function setTicker(food) {
     el.tickerEmoji.textContent = food.emoji;
-    el.tickerName.textContent = food.name;
+    el.tickerName.textContent = M.foodName(food);
     if (el.ticker.animate && !M.reducedMotion()) {
       el.ticker.animate(
         [
@@ -312,9 +313,9 @@
     el.stage.style.setProperty('--c2', cat.c2);
     el.stage.dataset.phase = 'shuffle';
     el.dishEmoji.textContent = food.emoji;
-    el.verdictCat.textContent = cat.emoji + ' ' + cat.name;
-    el.verdictSay.textContent = food.line;
-    el.goPlacesText.replaceChildren('주변 ', h('b', { text: food.name }), ' 맛집 알아보기');
+    el.verdictCat.textContent = cat.emoji + ' ' + M.catName(cat);
+    el.verdictSay.textContent = M.foodLine(food);
+    el.goPlacesText.replaceChildren(M.t('_places_pre'), h('b', { text: M.foodName(food) }), M.t('_places_post'));
     el.verdictName.replaceChildren();
     paintVerdictText(food);
 
@@ -349,7 +350,7 @@
       await M.wait(260);
     } else {
       el.tickerEmoji.textContent = '';
-      el.tickerName.textContent = mode === 'pick' ? '두구두구…' : '';
+      el.tickerName.textContent = mode === 'pick' ? M.t('두구두구…') : '';
       await M.wait(mode === 'pick' ? 620 : 380);
     }
     if (run !== state.stageRun) return;
@@ -376,6 +377,33 @@
     el.home.inert = false;
   }
 
+  // ------------------------------------------------------------------ 언어
+
+  /** 제목은 언어마다 어순이 달라서 통째로 다시 그린다. */
+  function paintHeroTitle() {
+    const ko = M.i18n.isKo();
+    el.heroTitle.replaceChildren(
+      ko ? '오늘 ' : "What's for ",
+      h('span', { id: 'hero-meal', class: 'hero-meal', text: mealLabel(state.meal) }),
+      ko ? ' 메뉴는?' : '?',
+    );
+    el.heroMeal = M.$('#hero-meal');
+  }
+
+  /** 언어를 바뀌었을 때 무대에 떠 있는 글만 다시 칠한다. */
+  function repaintStage(food) {
+    const cat = M.catById[food.cat];
+    el.stage.style.setProperty('--c1', cat.c1);
+    el.stage.style.setProperty('--c2', cat.c2);
+    el.verdictCat.textContent = cat.emoji + ' ' + M.catName(cat);
+    el.verdictSay.textContent = M.foodLine(food);
+    el.goPlacesText.replaceChildren(M.t('_places_pre'), h('b', { text: M.foodName(food) }), M.t('_places_post'));
+    el.tickerName.textContent = M.foodName(food);
+    paintVerdictText(food);
+    state.lines = [];
+    fitVerdict();
+  }
+
   // ------------------------------------------------------------------ 맛집·레시피 창
 
   function openSheet(food, panel) {
@@ -383,7 +411,7 @@
     if (state.sheetKey === key && !el.sheet.hidden) return;
     closePanels();
     state.sheetKey = key;
-    el.sheetTitle.textContent = panel === 'places' ? '주변 ' + food.name + ' 맛집' : food.name + ' 레시피';
+    el.sheetTitle.textContent = panel === 'places' ? M.t('_sheet_places', { dish: M.foodName(food) }) : M.t('_sheet_recipe', { dish: M.foodName(food) });
     el.sheetBody.replaceChildren();
     el.sheetBody.scrollTop = 0;
     el.sheet.hidden = false;
@@ -428,17 +456,17 @@
   async function share() {
     const food = state.current;
     if (!food) return;
-    const text = '오늘 ' + MEAL[state.meal] + ' 메뉴는 ' + M.ida(food.name) + '!!';
+    const text = M.t('_share_text', { meal: mealLabel(state.meal), dish: M.foodName(food) });
     const url = location.href.split('#')[0].split('?')[0] + '#/menu/' + food.id;
     if (navigator.share) {
       try {
-        await navigator.share({ title: '오늘 메뉴는?', text, url });
+        await navigator.share({ title: M.t('오늘 메뉴는?'), text, url });
         return;
       } catch (error) {
         if (error && error.name === 'AbortError') return;
       }
     }
-    M.toast((await M.copyText(text + ' ' + url)) ? '링크를 복사했어요. 붙여 넣어 보내 보세요!' : '복사하지 못했어요. 주소창의 주소를 복사해 주세요.');
+    M.toast((await M.copyText(text + ' ' + url)) ? M.t('링크를 복사했어요. 붙여 넣어 보내 보세요!') : M.t('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'));
   }
 
   // ------------------------------------------------------------------ 시작
@@ -446,6 +474,7 @@
   function init() {
     Object.assign(el, {
       home: $('#home'),
+      heroTitle: $('#hero-title'),
       heroMeal: $('#hero-meal'),
       heroCount: $('#hero-count'),
       bubble: $('#hero-bubble'),
@@ -478,6 +507,13 @@
 
     $('#hero-mascot').append(M.mascot());
 
+    // 언어: 기본 English, 버튼으로 한국어↔English
+    M.i18n.applyStatic();
+    paintHeroTitle();
+    el.bubble.textContent = M.t(BUBBLES[0]);
+    const langBtn = $('#lang-toggle');
+    if (langBtn) langBtn.addEventListener('click', () => M.i18n.toggle());
+
     // 기기에 남겨 둔 선택 되살리기
     const savedMeal = M.store.get('meal', null);
     state.meal = savedMeal && savedMeal.day === new Date().toDateString() && MEAL[savedMeal.value] ? savedMeal.value : autoMeal();
@@ -505,11 +541,26 @@
     setInterval(() => {
       if (document.hidden || !el.stage.hidden) return;
       bubbleIndex = (bubbleIndex + 1) % BUBBLES.length;
-      el.bubble.textContent = BUBBLES[bubbleIndex];
+      el.bubble.textContent = M.t(BUBBLES[bubbleIndex]);
       el.bubble.classList.remove('is-swap');
       void el.bubble.offsetWidth;
       el.bubble.classList.add('is-swap');
     }, 4200);
+
+    // 언어를 바뀌면 지금 보이는 글을 다시 칠한다.
+    M.i18n.on(() => {
+      paintHeroTitle();
+      renderChips();
+      syncCats();
+      renderRecent();
+      el.bubble.textContent = M.t(BUBBLES[bubbleIndex]);
+      if (state.current) {
+        repaintStage(state.current);
+        const here = parseHash();
+        if (here && here.panel && !el.sheet.hidden) openSheet(state.current, here.panel);
+      }
+      updateTitle();
+    });
 
     // 뽑기 버튼이 화면 밖으로 나가면 떠 있는 버튼을 보여 준다.
     if ('IntersectionObserver' in window) {
