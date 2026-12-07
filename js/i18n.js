@@ -303,4 +303,7 @@
   // 다른 파일에서 짧게 쓰도록
   M.t = t;
   M.foodName = foodName;
+  M.foodLine = foodLine;
+  M.catName = catName;
+  M.ida = ida;
 })((window.MENU = window.MENU || {}));
