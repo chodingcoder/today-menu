@@ -96,6 +96,9 @@
     '_copy_list_title': '{dish} ingredients ({n} servings)',
     '_recipe_lang_note': 'Recipe text is provided in Korean for now.',
     '만개의레시피': '10000recipe',
+    '쉬움': 'Easy',
+    '보통': 'Normal',
+    '도전': 'Challenging',
     '유튜브 영상': 'YouTube videos',
     '네이버 검색': 'Naver search',
 

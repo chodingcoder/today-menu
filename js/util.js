@@ -177,7 +177,9 @@
   M.walkTime = function (meters) {
     const m = Number(meters);
     if (!Number.isFinite(m) || m > 1500) return '';
-    return '걸어서 ' + Math.max(1, Math.round(m / 75)) + '분';
+    const minutes = Math.max(1, Math.round(m / 75));
+    if (M.i18n && !M.i18n.isKo()) return 'Walk ' + minutes + ' min';
+    return '걸어서 ' + minutes + '분';
   };
 
   /**

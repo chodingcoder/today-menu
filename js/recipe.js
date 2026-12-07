@@ -172,7 +172,7 @@
               'ul',
               { class: 'rc-meta' },
               h('li', null, h('span', { 'aria-hidden': 'true', text: '⏱ ' }), h('span', { class: 'sr', text: M.t('_time') }), timeText(r.time)),
-              h('li', null, h('span', { 'aria-hidden': 'true', text: '💪 ' }), M.t('_difficulty') + r.level),
+              h('li', null, h('span', { 'aria-hidden': 'true', text: '💪 ' }), M.t('_difficulty') + M.t(r.level)),
               h('li', null, h('span', { 'aria-hidden': 'true', text: '🍚 ' }), M.t('_serves', { n: r.serves })),
             ),
           ),
