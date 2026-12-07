@@ -2296,3 +2296,13 @@ html.fast *::after {
     padding: 8px 10px;
   }
 }
+
+/* 결과 화면 안의 언어 버튼 (무대 위) */
+.stage-lang {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  font-size: 0.85rem;
+  padding: 8px 12px;
+}

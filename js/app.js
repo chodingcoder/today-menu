@@ -512,7 +512,7 @@
     paintHeroTitle();
     el.bubble.textContent = M.t(BUBBLES[0]);
     const langBtn = $('#lang-toggle');
-    if (langBtn) langBtn.addEventListener('click', () => M.i18n.toggle());
+    for (const btn of $$('[data-lang-toggle]')) btn.addEventListener('click', () => M.i18n.toggle());
 
     // 기기에 남겨 둔 선택 되살리기
     const savedMeal = M.store.get('meal', null);
@@ -557,7 +557,10 @@
       if (state.current) {
         repaintStage(state.current);
         const here = parseHash();
-        if (here && here.panel && !el.sheet.hidden) openSheet(state.current, here.panel);
+        if (here && here.panel && !el.sheet.hidden) {
+          state.sheetKey = '';
+          openSheet(state.current, here.panel);
+        }
       }
       updateTitle();
     });

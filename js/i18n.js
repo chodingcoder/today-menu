@@ -253,8 +253,7 @@
     for (const el of doc.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
     for (const el of doc.querySelectorAll('[data-i18n-ph]')) el.setAttribute('placeholder', t(el.dataset.i18nPh));
     for (const el of doc.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
-    const toggle = doc.querySelector('#lang-toggle');
-    if (toggle) {
+    for (const toggle of document.querySelectorAll('[data-lang-toggle]')) {
       const next = lang === 'ko' ? 'English' : '한국어';
       toggle.textContent = next;
       toggle.setAttribute('aria-label', lang === 'ko' ? 'Switch to English' : '한국어로 보기');
