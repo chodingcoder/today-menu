@@ -11,10 +11,12 @@ The interface is in English by default, with a one-tap switch to Korean. No buil
 ## Features
 
 - **Random draw** – a cloche lifts and the app announces "Today's lunch is ○○!!" (in Korean: "오늘 점심 메뉴는 ○○이다!!").
+- **Meal and categories** – choose lunch or dinner, and select one or more categories to limit the random draw.
 - **English / 한국어** – English by default; the button at the top right switches the whole app to Korean, and the choice is remembered on that device. All 113 dish names and categories are translated; recipe text is Korean for now.
 - **Pick directly** – 113 dishes in 12 categories, from salads to fried chicken, with search (Korean initial-consonant search works too).
 - **Nearby restaurants** – asks for location permission first, then lists places that serve the dish, nearest first, on a list and a map.
 - **Cook it at home** – every dish has a built-in recipe (ingredients, sauce, steps, a tip) that opens instantly; tick off ingredients and steps as you go.
+- **Keep choosing or share** – draw again, reopen a recently viewed dish, or share a link to your choice.
 - Playful animations everywhere, with `prefers-reduced-motion` respected. Works on phones and desktops.
 - Plain HTML, CSS and JavaScript. No dependencies.
 
@@ -24,7 +26,13 @@ The interface is in English by default, with a one-tap switch to Korean. No buil
 node scripts/serve.mjs
 ```
 
+```text
+오늘 메뉴는? → http://localhost:4173
+```
+
 Open <http://localhost:4173>. (Node 18+. Any static file server works.)
+
+The server reads the `PORT` environment variable; the default port is `4173`.
 
 Opening `index.html` directly mostly works too, but browsers only share location on `https` or `localhost`.
 
@@ -66,12 +74,18 @@ Append `?demo` to the URL to see the list-and-map screen with made-up places (cl
 ## Editing dishes and recipes
 
 - Dishes: `js/foods.js`
+- English dish names, category names and result messages: `js/foods.en.js`
+- Interface translations: `js/i18n.js`
 - Recipes: `js/recipes/<category>.js` (one file per category, loaded on demand)
 
 Then run the checker. It reports missing recipes, over-long text and invalid values.
 
 ```bash
 node scripts/check-data.mjs
+```
+
+```text
+이상 없음: 메뉴 113개, 카테고리 12개, 레시피 113개
 ```
 
 Recipes are baseline home recipes written for this project after comparing common methods. Adjust heat and seasoning to taste. The recipe text itself is Korean for now, even when the interface is English — only the labels around it are translated.
